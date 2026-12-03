@@ -36,6 +36,18 @@ def build() -> str:
                                     FROM '{trades}' GROUP BY 1 ORDER BY 3 DESC LIMIT 25""").fetchall():
             L.append(f"| {f} | {n:,} | {v:,.0f} | {s:,} |")
 
+    daily = us / "daily.parquet"
+    if glob.glob(trades) and daily.exists():
+        # integrity: tape volume vs exchange-reported daily volume (business date = ET session ending 5pm ET)
+        L.append("\n### Integrity check: tape qty vs Daily Market Report volume, by month\n")
+        L.append("| month | tape contracts | DMR contracts | ratio |\n|---|---|---|---|")
+        q = f"""WITH t AS (SELECT strftime(ts AT TIME ZONE 'America/New_York' + INTERVAL 7 HOUR, '%Y-%m') m, sum(qty) q
+                          FROM '{trades}' GROUP BY 1),
+                     d AS (SELECT substr(business_date,1,7) m, sum(trade_volume) q FROM '{daily}' GROUP BY 1)
+                SELECT d.m, t.q, d.q FROM d LEFT JOIN t USING (m) ORDER BY 1"""
+        for m, tq, dq in c.sql(q).fetchall():
+            L.append(f"| {m} | {tq or 0:,.0f} | {dq or 0:,.0f} | {(tq or 0) / dq if dq else float('nan'):.3f} |")
+
     res = us / "resolutions_dmr.parquet"
     if res.exists():
         L.append("\n## Polymarket US resolutions (from Daily Market Report)\n")
