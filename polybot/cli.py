@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("compact-books", help="Convert finished recorder day files to parquet")
 
     p = sub.add_parser("build-clean", help="Build cleaned parquet tables from raw")
-    p.add_argument("--what", choices=["us_trades", "us_daily", "us_markets", "intl_markets", "intl_prices", "kalshi", "all"], default="all")
+    p.add_argument("--what", choices=["us_trades", "us_daily", "us_resolutions_dmr", "us_markets", "intl_markets", "intl_prices", "kalshi", "all"], default="all")
 
     a = ap.parse_args(argv)
     _setup_logging(a.cmd)
