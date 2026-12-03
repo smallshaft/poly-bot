@@ -1,0 +1,8 @@
+requests>=2.31
+pandas>=2.1
+pyarrow>=15
+numpy>=1.26
+polymarket-us>=2.4
+cryptography>=42
+websockets>=12
+pytest>=8
